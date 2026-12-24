@@ -1,0 +1,9 @@
+// Everything you change without touching the pages.
+window.SITE = {
+  storeEnabled: true,          // false hides the store everywhere
+  address: "",                 // server address once you have a host; shows the copy button and player count
+  discord: "",                 // your invite link
+  contactEmail: "",            // where buyers can reach you
+  // Paste a payment link next to an item to make its button work. Empty = "Coming soon".
+  payLinks: { corsair: "", admiral: "", kraken: "", embers: "", bubbles: "", souls: "", herald: "", donate: "" }
+};
