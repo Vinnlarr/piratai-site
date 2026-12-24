@@ -4,62 +4,16 @@ const PAGE = document.body.dataset.page;
 let lang = localStorage.getItem("lang") || (navigator.language.startsWith("lt") ? "lt" : "en");
 const t = (lt, en) => lang === "lt" ? lt : en;
 
-/* ---------- our own pixel textures ---------- */
-function texture(name, colors, seed, extra) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 16;
-  const g = c.getContext("2d");
-  let s = seed;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) {
-    g.fillStyle = colors[Math.floor(rnd() * colors.length)];
-    g.fillRect(x, y, 1, 1);
-  }
-  if (extra) extra(g, rnd);
-  document.documentElement.style.setProperty(name, `url(${c.toDataURL()})`);
-}
-texture("--dirt", ["#3b2a1c", "#45311f", "#4f3924", "#33241a"], 7);
-texture("--stone", ["#6f6f6f", "#767676", "#7d7d7d", "#696969"], 11);
-texture("--wood", ["#8a6232", "#94693a", "#825c2f"], 5, g => {
-  g.fillStyle = "#5c3f1f";
-  [0, 4, 8, 12].forEach((y, i) => { g.fillRect(0, y, 16, 1); g.fillRect((i * 7 + 3) % 16, y, 1, 4); });
-});
-
-/* ---------- 8x8 item art ---------- */
-const ART = {
-  tag:   ["..####..", ".#oooo#.", "#oo##oo#", "#oooooo#", "#oooooo#", ".#oooo#.", "..#oo#..", "...##..."],
-  flame: ["...#....", "..##..#.", "..#o#...", ".#oo##..", "#oooo##.", "#oo++o#.", "#o++++#.", ".####..."],
-  drop:  ["...#....", "..#o#...", "..#o#...", ".#+oo#..", "#+oooo#.", "#oooooo#", ".#oooo#.", "..####.."],
-  skull: [".######.", "#oooooo#", "#o##o##o", "#o##o##o", "#ooo#oo#", ".#oooo#.", ".#o#o#..", "..#.#..."],
-  bell:  ["...##...", "..#oo#..", ".#+ooo#.", ".#+ooo#.", ".#oooo#.", "#oooooo#", "########", "...##..."],
-  heart: [".##..##.", "#++##oo#", "#+oooooo", "#oooooo#", ".#oooo#.", "..#oo#..", "...##...", "........"]
-};
-function art(shape, main, light) {
-  const c = document.createElement("canvas");
-  c.width = c.height = 8;
-  const g = c.getContext("2d");
-  ART[shape].forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === ".") return;
-    g.fillStyle = ch === "#" ? "#1c1410" : ch === "o" ? main : light;
-    g.fillRect(x, y, 1, 1);
-  }));
-  const img = document.createElement("img");
-  img.src = c.toDataURL();
-  img.alt = "";
-  img.className = "pixel";
-  return img;
-}
-
 // Same ids as the plugin's cosmetics.yml.
 const ITEMS = [
-  { id: "corsair", group: "tag", art: ["tag", "#a24bd0", "#d99bff"], price: 2, lt: ["Korsaro žyma", "[Korsaras] prieš tavo vardą pokalbiuose."], en: ["Corsair tag", "[Corsair] before your name in chat."] },
-  { id: "admiral", group: "tag", art: ["tag", "#e8b830", "#ffe58a"], price: 4, lt: ["Admirolo žyma", "[Admirolas] prieš tavo vardą."], en: ["Admiral tag", "[Admiral] before your name."] },
-  { id: "kraken", group: "tag", art: ["skull", "#35b5b0", "#9af2ee"], price: 5, lt: ["Krakeno žyma", "[Krakenas] prieš tavo vardą."], en: ["Kraken tag", "[Kraken] before your name."] },
-  { id: "embers", group: "trail", art: ["flame", "#f07a1d", "#ffd23e"], price: 3, lt: ["Žarijų pėdsakas", "Liepsnelės lieka tau einant."], en: ["Ember trail", "Flames follow your steps."] },
-  { id: "bubbles", group: "trail", art: ["drop", "#3f8fe0", "#bfe4ff"], price: 3, lt: ["Jūros putų pėdsakas", "Burbulai lieka už tavęs."], en: ["Sea foam trail", "Bubbles rise behind you."] },
-  { id: "souls", group: "trail", art: ["flame", "#35c9d6", "#d5fbff"], price: 5, lt: ["Vaiduoklių įgulos pėdsakas", "Mėlyna sielų ugnis."], en: ["Ghost crew trail", "Blue soul fire."] },
-  { id: "herald", group: "other", art: ["bell", "#e8b830", "#ffe58a"], price: 2, lt: ["Kapitono atvykimas", "Visas serveris sužino, kad prisijungei."], en: ["Captain's arrival", "The whole server hears you join."] },
-  { id: "donate", group: "other", art: ["heart", "#d8343c", "#ff9aa0"], price: 5, lt: ["Parama serveriui", "Padėk išlaikyti laivą virš vandens."], en: ["Support the server", "Help keep the ship afloat."] }
+  { id: "corsair", group: "tag", color: "#a24bd0", price: 2, lt: ["Korsaro žyma", "[Korsaras] prieš tavo vardą pokalbiuose."], en: ["Corsair tag", "[Corsair] before your name in chat."] },
+  { id: "admiral", group: "tag", color: "#e8b830", price: 4, lt: ["Admirolo žyma", "[Admirolas] prieš tavo vardą."], en: ["Admiral tag", "[Admiral] before your name."] },
+  { id: "kraken", group: "tag", color: "#35b5b0", price: 5, lt: ["Krakeno žyma", "[Krakenas] prieš tavo vardą."], en: ["Kraken tag", "[Kraken] before your name."] },
+  { id: "embers", group: "trail", color: "#f07a1d", price: 3, lt: ["Žarijų pėdsakas", "Liepsnelės lieka tau einant."], en: ["Ember trail", "Flames follow your steps."] },
+  { id: "bubbles", group: "trail", color: "#3f8fe0", price: 3, lt: ["Jūros putų pėdsakas", "Burbulai lieka už tavęs."], en: ["Sea foam trail", "Bubbles rise behind you."] },
+  { id: "souls", group: "trail", color: "#35c9d6", price: 5, lt: ["Vaiduoklių įgulos pėdsakas", "Mėlyna sielų ugnis."], en: ["Ghost crew trail", "Blue soul fire."] },
+  { id: "herald", group: "other", color: "#e8b830", price: 2, lt: ["Kapitono atvykimas", "Visas serveris sužino, kad prisijungei."], en: ["Captain's arrival", "The whole server hears you join."] },
+  { id: "donate", group: "other", color: "#d8343c", price: 5, lt: ["Parama serveriui", "Padėk išlaikyti laivą virš vandens."], en: ["Support the server", "Help keep the ship afloat."] }
 ];
 const GROUPS = { tag: ["Žymos", "Chat tags"], trail: ["Pėdsakai", "Trails"], other: ["Kita", "Other"] };
 
@@ -68,6 +22,28 @@ function el(tag, cls, text) {
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   return e;
+}
+
+// What the buyer will see in chat.
+function preview(item) {
+  const box = el("div", "preview");
+  const mark = el("b", "");
+  mark.style.color = item.color;
+  const name = t("Jonas", "Jack");
+  if (item.group === "tag") {
+    mark.textContent = item[lang][1].match(/\[.*?\]/)[0];
+    box.append(mark, name + ": ahoy!");
+  } else if (item.group === "trail") {
+    mark.textContent = "\u2022 \u2022 \u2022 \u2022";
+    box.append(mark, name);
+  } else if (item.id === "herald") {
+    mark.textContent = "\u2693";
+    box.append(mark, t("Kapitonas " + name + " atvyko!", "Captain " + name + " has arrived!"));
+  } else {
+    mark.textContent = "\u2665";
+    box.append(mark, t("A\u010di\u016b!", "Thank you!"));
+  }
+  return box;
 }
 
 function chrome() {
@@ -129,7 +105,7 @@ function store() {
       const link = S.payLinks[item.id];
       const button = el("a", link ? "mc green" : "mc off", link ? t("Pirkti", "Buy") : t("Netrukus", "Coming soon"));
       if (link) { button.href = link; button.target = "_blank"; button.rel = "noopener"; }
-      card.append(art(...item.art), el("h3", "", item[lang][0]), el("p", "", item[lang][1]), el("div", "price", item.price + " €"), button);
+      card.append(preview(item), el("h3", "", item[lang][0]), el("p", "", item[lang][1]), el("div", "price", item.price + " €"), button);
       grid.append(card);
     });
     section.append(grid);
