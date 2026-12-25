@@ -1,7 +1,7 @@
 // Shared by every page: header, footer, pixel textures, language, status and store.
 const S = window.SITE;
 const PAGE = document.body.dataset.page;
-let lang = localStorage.getItem("lang") || (navigator.language.startsWith("lt") ? "lt" : "en");
+let lang = localStorage.getItem("lang") || "lt";   // Lithuanian first, the EN button switches
 const t = (lt, en) => lang === "lt" ? lt : en;
 
 // Same ids as the plugin's cosmetics.yml.
