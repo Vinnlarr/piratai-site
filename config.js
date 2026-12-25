@@ -5,5 +5,5 @@ window.SITE = {
   discord: "",                 // your invite link
   contactEmail: "",            // where buyers can reach you
   // Paste a payment link next to an item to make its button work. Empty = "Coming soon".
-  payLinks: { jungas: "", jureivis: "", korsaras: "", karalius: "", admiral: "", kraken: "", embers: "", bubbles: "", souls: "", herald: "", donate: "" }
+  payLinks: { jungas: "", jureivis: "", korsaras: "", karalius: "", levels: "", apples: "", chunks: "", herald: "", donate: "" }
 };

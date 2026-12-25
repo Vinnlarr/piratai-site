@@ -10,15 +10,13 @@ const ITEMS = [
   { id: "jureivis", group: "rank", color: "#3f8fe0", price: 5, lt: ["Jūreivis", "Viskas iš Jungo, plius /fly savo žemėje, /kit jureivis, /workbench, atvykimo žinutė, 1.2x XP, 4 namai, +4 įgulos plotai, 14 skelbimų."], en: ["Jūreivis (Sailor)", "Everything in Jungas, plus /fly on your land, /kit jureivis, /workbench, join message, 1.2x XP, 4 homes, +4 crew chunks, 14 listings."] },
   { id: "korsaras", group: "rank", color: "#c45cff", price: 9, lt: ["Korsaras", "Viskas iš Jūreivio, plius /kit korsaras, /enderchest, /anvil, /nick, du pėdsakai, 1.3x XP, 5 namai, +6 plotai, 18 skelbimų."], en: ["Korsaras (Corsair)", "Everything in Jūreivis, plus /kit korsaras, /enderchest, /anvil, /nick, two trails, 1.3x XP, 5 homes, +6 chunks, 18 listings."] },
   { id: "karalius", group: "rank", color: "#ff981f", price: 13, lt: ["Jūrų Karalius", "Viskas iš Korsaro, plius /fly uoste, /kit karalius, spalvotas vardas, savo pasisveikinimas, visi pėdsakai, 1.5x XP, 8 namai, +10 plotų, 25 skelbimai."], en: ["Jūrų Karalius (Sea King)", "Everything in Korsaras, plus /fly at spawn, /kit karalius, a coloured name, your own join message, all trails, 1.5x XP, 8 homes, +10 chunks, 25 listings."] },
-  { id: "admiral", group: "tag", color: "#e8b830", price: 4, lt: ["Admirolo žyma", "[Admirolas] prieš tavo vardą."], en: ["Admiral tag", "[Admiral] before your name."] },
-  { id: "kraken", group: "tag", color: "#35b5b0", price: 5, lt: ["Krakeno žyma", "[Krakenas] prieš tavo vardą."], en: ["Kraken tag", "[Kraken] before your name."] },
-  { id: "embers", group: "trail", color: "#f07a1d", price: 3, lt: ["Žarijų pėdsakas", "Liepsnelės lieka tau einant."], en: ["Ember trail", "Flames follow your steps."] },
-  { id: "bubbles", group: "trail", color: "#3f8fe0", price: 3, lt: ["Jūros putų pėdsakas", "Burbulai lieka už tavęs."], en: ["Sea foam trail", "Bubbles rise behind you."] },
-  { id: "souls", group: "trail", color: "#35c9d6", price: 5, lt: ["Vaiduoklių įgulos pėdsakas", "Mėlyna sielų ugnis."], en: ["Ghost crew trail", "Blue soul fire."] },
+  { id: "levels", group: "boost", color: "#7cd66b", price: 3, lt: ["10 klasės lygių", "Tavo klasė iškart pakyla 10 lygių (iki 100)."], en: ["10 class levels", "Your class jumps 10 levels at once (up to 100)."] },
+  { id: "apples", group: "boost", color: "#e8b830", price: 4, lt: ["3 užburti auksiniai obuoliai", "Gauni juos tiesiai į inventorių."], en: ["3 enchanted golden apples", "They go straight into your inventory."] },
+  { id: "chunks", group: "boost", color: "#3f8fe0", price: 4, lt: ["+5 įgulos plotai", "Tavo įgula visam laikui gali užimti 5 plotais daugiau."], en: ["+5 crew chunks", "Your crew can claim 5 more chunks, for good."] },
   { id: "herald", group: "other", color: "#e8b830", price: 2, lt: ["Kapitono atvykimas", "Visas serveris sužino, kad prisijungei."], en: ["Captain's arrival", "The whole server hears you join."] },
   { id: "donate", group: "other", color: "#d8343c", price: 5, lt: ["Parama serveriui", "Padėk išlaikyti laivą virš vandens."], en: ["Support the server", "Help keep the ship afloat."] }
 ];
-const GROUPS = { rank: ["Rangai", "Ranks"], tag: ["Žymos", "Chat tags"], trail: ["Pėdsakai", "Trails"], other: ["Kita", "Other"] };
+const GROUPS = { rank: ["Rangai", "Ranks"], boost: ["Stiprinimai", "Boosts"], other: ["Kita", "Other"] };
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -36,12 +34,9 @@ function preview(item) {
   if (item.group === "rank") {
     mark.textContent = "[" + item[lang][0].split(" (")[0] + "]";
     box.append(mark, name + ": ahoy!");
-  } else if (item.group === "tag") {
-    mark.textContent = item[lang][1].match(/\[.*?\]/)[0];
-    box.append(mark, name + ": ahoy!");
-  } else if (item.group === "trail") {
-    mark.textContent = "\u2022 \u2022 \u2022 \u2022";
-    box.append(mark, name);
+  } else if (item.group === "boost") {
+    mark.textContent = "+";
+    box.append(mark, item[lang][0]);
   } else if (item.id === "herald") {
     mark.textContent = "\u2693";
     box.append(mark, t("Kapitonas " + name + " atvyko!", "Captain " + name + " has arrived!"));
