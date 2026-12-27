@@ -67,6 +67,18 @@ TIPS.fishing_rod = { c: "#40d8ff", name: ["Meškerė", "Fishing rod"], kind: ["K
 
 TIPS.forge_bow = { c: "#40d8ff", name: ["Lankas", "Bow"], kind: ["Kalvės įrankis", "Forge tool"], use: ["Atlik užduotį ir patobulink kalvėje", "Finish its task, then upgrade it at the forge"] };
 
+// The rules scroll: the seal unrolls it, and the oath at the bottom throws coins.
+function scrollRules() {
+  const roll = document.getElementById("scroll");
+  if (!roll) return;
+  document.getElementById("seal").onclick = () => roll.classList.add("open");
+  document.getElementById("oath").onclick = ev => {
+    burst(ev.currentTarget, ["gold_coin", "cutlass", "gold_coin", "rum_bottle"]);
+    ev.currentTarget.hidden = true;
+    document.getElementById("sworn").hidden = false;
+  };
+}
+
 function tips() {
   const card = el("div", "tip");
   card.hidden = true;
@@ -367,3 +379,4 @@ render();
 figures();
 chests();
 tips();
+scrollRules();
