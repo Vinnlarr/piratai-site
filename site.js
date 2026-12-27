@@ -79,6 +79,26 @@ function scrollRules() {
   };
 }
 
+// How to join: every step finished sails the ship further, the last one reaches the treasure.
+function voyage() {
+  const join = document.getElementById("join");
+  if (!join) return;
+  const steps = [...join.querySelectorAll(".steps li")];
+  steps.forEach(step => {
+    const button = step.querySelector("button");
+    button.onclick = () => {
+      if (button.classList.contains("copy") && S.address) navigator.clipboard.writeText(S.address);
+      burst(button, ["gold_coin", "compass", "gold_coin"]);
+      step.classList.add("done");
+      const count = steps.filter(x => x.classList.contains("done")).length;
+      join.style.setProperty("--sailed", count / steps.length);
+      if (count < steps.length) return;
+      join.querySelector(".arrived").hidden = false;
+      burst(join.querySelector(".goal"), ["gold_coin", "captain_sword", "rum_bottle", "gold_coin", "enchanted_golden_apple"]);
+    };
+  });
+}
+
 function tips() {
   const card = el("div", "tip");
   card.hidden = true;
@@ -380,3 +400,4 @@ figures();
 chests();
 tips();
 scrollRules();
+voyage();

@@ -29,11 +29,13 @@
 <main class="wrap">
     <section class="panel" id="join">
       <h2 class="plank" data-lt="Kaip pradėti" data-en="How to join"></h2>
+      <div class="route" aria-hidden="true"><i></i><i></i><i></i><img class="boat" src="img/ship.png" alt=""><img class="goal" src="img/item/treasure_map.png" alt=""></div>
       <ol class="steps">
-        <li><span data-lt="Atsidaryk Minecraft Java 1.21.11." data-en="Open Minecraft Java Edition 1.21.11."></span></li>
-        <li><span data-lt="Multiplayer, tada Add Server, ir įklijuok serverio adresą." data-en="Go to Multiplayer, Add Server, and paste our address."></span></li>
-        <li><span data-lt="Uoste susirask Kapitoną ir gauk pirmą užduotį." data-en="Find the Captain at the port and take your first quest."></span></li>
+        <li style="--c:#40d8ff"><div class="art"><img src="img/item/compass.png" alt=""></div><span data-lt="Atsidaryk Minecraft Java 1.21.11." data-en="Open Minecraft Java Edition 1.21.11."></span><button class="mc" type="button" data-lt="Atsidariau!" data-en="Opened it!"></button></li>
+        <li style="--c:#ffd030"><div class="art"><img src="img/item/filled_map.png" alt=""></div><span data-lt="Multiplayer, tada Add Server, ir įklijuok serverio adresą." data-en="Go to Multiplayer, Add Server, and paste our address."></span><button class="mc green copy" type="button" data-lt="Kopijuoti adresą" data-en="Copy the address"></button></li>
+        <li style="--c:#ff6040"><div class="art"><div class="spin" data-model="captain" role="img" aria-label="Kapitonas"></div></div><span data-lt="Uoste susirask Kapitoną ir gauk pirmą užduotį." data-en="Find the Captain at the port and take your first quest."></span><button class="mc" type="button" data-lt="Radau Kapitoną!" data-en="Found the Captain!"></button></li>
       </ol>
+      <p class="arrived" hidden data-lt="Žemė! Lobis tavo, iki pasimatymo uoste." data-en="Land ho! The treasure is yours, see you at the port."></p>
     </section>
     <section class="panel" id="treasure">
       <h2 class="plank" data-lt="Lobių salonas" data-en="The treasure room"></h2>
