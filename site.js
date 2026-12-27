@@ -30,6 +30,167 @@ function el(tag, cls, text) {
   return e;
 }
 
+// Each thing sold wears the picture it has in the game.
+const PICTURES = { jungas: "lantern", jureivis: "rum_bottle", korsaras: "pistol", karalius: "bell", levels10: "experience_bottle", levels25: "experience_bottle", levelsmax: "experience_bottle",
+  apples8: "enchanted_golden_apple", apples32: "enchanted_golden_apple", apples64: "enchanted_golden_apple", scroll: "class_scroll", chunks: "filled_map", herald: "battlestandard", donate: "gold_coin" };
+
+// Treasure chests: just for fun. Each opens, throws out its loot and shuts again on the next click.
+const LOOT = { wood: [["cutlass", "Kardas", "Cutlass"], ["compass", "Kompasas", "Compass"], ["rum_bottle", "Romo butelis", "Bottle of rum"], ["gold_coin", "Auksinis pinigas", "Gold coin"], ["lantern", "Žibintas", "Lantern"]],
+  gold: [["enchanted_golden_apple", "Užburtas obuolys", "Enchanted apple"], ["captain_sword", "Kapitono kardas", "Captain's sword"], ["treasure_map", "Lobio žemėlapis", "Treasure map"], ["bell", "Kapitono varpas", "Captain's bell"], ["pistol", "Pistoletas", "Pistol"]],
+  kraken: [["karalius_sword", "Jūrų karaliaus kardas", "Sea King's sword"], ["thunderfallhammer", "Griaustinio kūjis", "Thunderfall hammer"], ["tempestbow", "Audros lankas", "Tempest bow"], ["queenshook", "Karalienės kablys", "Queen's hook"], ["scepterofra", "Ra skeptras", "Sceptre of Ra"]] };
+
+function burst(from, names) {
+  const box = from.getBoundingClientRect();
+  for (let i = 0; i < 18; i++) {
+    const bit = el("img", "loot");
+    bit.src = "img/item/" + names[i % names.length] + ".png";
+    bit.alt = "";
+    document.body.append(bit);
+    const x = box.left + box.width / 2 - 24, y = box.top + box.height * 0.45, dx = (Math.random() - 0.5) * 460, up = 120 + Math.random() * 220;
+    bit.animate([{ transform: `translate(${x}px, ${y}px) scale(.4)` }, { transform: `translate(${x + dx * 0.6}px, ${y - up}px) scale(1) rotate(${dx}deg)`, offset: 0.45 },
+      { transform: `translate(${x + dx}px, ${y + 180}px) scale(.8) rotate(${dx * 2}deg)`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: "ease-out", fill: "forwards" })
+      .onfinish = () => bit.remove();
+    bit.style.left = bit.style.top = "0";
+  }
+}
+
+function chests() {
+  document.querySelectorAll(".chest").forEach(button => {
+    const lid = button.querySelector(".lid"), kind = button.dataset.chest;
+    lid.style.backgroundImage = "url(img/3d/chest-" + kind + ".webp)";
+    let frame = 0, timer = null;
+    const move = (to, done) => {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        frame += Math.sign(to - frame);
+        lid.style.backgroundPosition = frame * 100 / 7 + "% 0";
+        if (frame === to) { clearInterval(timer); if (done) done(); }
+      }, 45);
+    };
+    button.onclick = () => {
+      if (button.classList.toggle("open")) {
+        const prize = LOOT[kind][Math.floor(Math.random() * LOOT[kind].length)];
+        move(7, () => {
+          burst(lid, [prize[0], "gold_coin", prize[0], "gold_coin"]);
+          const opened = Number(localStorage.getItem("chests") || 0) + 1;
+          localStorage.setItem("chests", opened);
+          document.getElementById("found").textContent = t("Radai: " + prize[1] + "! Atidaryta skrynių: " + opened, "You found: " + prize[2] + "! Chests opened: " + opened);
+        });
+      } else move(0);
+    };
+  });
+}
+
+// The 3D figures, drawn live. One hidden WebGL canvas draws each visible figure in turn and hands it over,
+// because a browser only allows a handful of WebGL canvases on one page.
+function figures() {
+  const holders = [...document.querySelectorAll(".spin")];
+  const gl = holders.length && document.createElement("canvas").getContext("webgl", { antialias: true, premultipliedAlpha: true });
+  if (!gl) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const shader = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return s; };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, `
+    attribute vec3 at; attribute vec3 normal; attribute vec3 colour;
+    uniform float yaw; uniform vec4 fit; varying vec3 shade;
+    const float cp = 0.9703, sp = 0.2419;
+    vec3 look(vec3 p) {
+      float x = p.x * cos(yaw) + p.z * sin(yaw), z = p.z * cos(yaw) - p.x * sin(yaw);
+      return vec3(x, p.y * cp + z * sp, z * cp - p.y * sp);
+    }
+    void main() {
+      vec3 p = look(at), n = look(normal);
+      float light = abs(normal.y) > 0.5 ? 1.2 : 0.7 + 0.3 * max(0.0, -n.z) - 0.08 * n.x;
+      shade = colour * light;
+      gl_Position = vec4(p.x * fit.x, (p.y - fit.z) * fit.y, p.z * fit.w, 1.0);
+    }`));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, "precision mediump float; varying vec3 shade; void main() { gl_FragColor = vec4(shade, 1.0); }"));
+  gl.linkProgram(program);
+  gl.useProgram(program);
+  gl.enable(gl.DEPTH_TEST);
+  const slot = ["at", "normal", "colour"].map(n => gl.getAttribLocation(program, n));
+  slot.forEach(i => gl.enableVertexAttribArray(i));
+  const uYaw = gl.getUniformLocation(program, "yaw"), uFit = gl.getUniformLocation(program, "fit");
+
+  const NORMALS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const CORNERS = [[[1,0,0],[1,0,1],[1,1,1],[1,1,0]], [[0,0,0],[0,0,1],[0,1,1],[0,1,0]], [[0,1,0],[1,1,0],[1,1,1],[0,1,1]],
+    [[0,0,0],[1,0,0],[1,0,1],[0,0,1]], [[0,0,1],[1,0,1],[1,1,1],[0,1,1]], [[0,0,0],[1,0,0],[1,1,0],[0,1,0]]];
+  const shapes = {};
+
+  // one download and one upload to the graphics card for each figure, however often it is shown
+  const load = name => shapes[name] || (shapes[name] = fetch("img/3d/" + name + ".bin").then(r => r.arrayBuffer()).then(buffer => {
+    const d = new Uint8Array(buffer), faces = d.length / 7, v = new Float32Array(faces * 54);
+    let o = 0, radius = 0, top = 0;
+    for (let f = 0; f < faces; f++) {
+      const i = f * 7, x = d[i] - 128, y = d[i + 1], z = d[i + 2] - 128, side = d[i + 3];
+      radius = Math.max(radius, Math.hypot(x, z) + 1);
+      top = Math.max(top, y + 1);
+      for (const c of [0, 1, 2, 0, 2, 3]) {
+        const k = CORNERS[side][c];
+        v.set([x + k[0], y + k[1], z + k[2], ...NORMALS[side], d[i + 4] / 255, d[i + 5] / 255, d[i + 6] / 255], o);
+        o += 9;
+      }
+    }
+    const data = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, data);
+    gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
+    return { data, count: faces * 6, radius, low: -radius * 0.2419, high: top * 0.9703 + radius * 0.2419 };
+  }));
+
+  const all = holders.map(e => {
+    const canvas = document.createElement("canvas");
+    e.append(canvas);
+    const f = { e, canvas, ctx: canvas.getContext("2d"), yaw: 0.56, speed: 0, seen: false, held: null, shape: null, dirty: true };
+    e.onpointerdown = ev => { f.held = ev.clientX; f.speed = 0; e.setPointerCapture(ev.pointerId); };
+    e.onpointermove = ev => { if (f.held === null) return; f.speed = (ev.clientX - f.held) * 0.012; f.yaw += f.speed; f.held = ev.clientX; f.dirty = true; };
+    e.onpointerup = e.onpointercancel = () => { f.held = null; };
+    return f;
+  });
+  const watch = new IntersectionObserver(list => list.forEach(entry => {
+    const f = all.find(x => x.e === entry.target);
+    f.seen = entry.isIntersecting;
+    f.dirty = true;
+    if (f.seen && !f.shape) load(f.e.dataset.model).then(shape => { f.shape = shape; f.dirty = true; });
+  }), { rootMargin: "200px" });
+  all.forEach(f => watch.observe(f.e));
+
+  function draw(f) {
+    const w = Math.round(f.e.clientWidth * Math.min(devicePixelRatio, 2)), h = Math.round(w * 1.2), s = f.shape;
+    if (!w) return;
+    if (f.canvas.width !== w || f.canvas.height !== h) { f.canvas.width = w; f.canvas.height = h; }
+    if (gl.canvas.width < w || gl.canvas.height < h) { gl.canvas.width = Math.max(w, gl.canvas.width); gl.canvas.height = Math.max(h, gl.canvas.height); }
+    const k = Math.min((w / 2 - 6) / s.radius, (h - 16) / (s.high - s.low));
+    gl.viewport(0, 0, w, h);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindBuffer(gl.ARRAY_BUFFER, s.data);
+    slot.forEach((i, n) => gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 36, n * 12));
+    gl.uniform1f(uYaw, f.yaw);
+    // the figure stands on the bottom edge of its box
+    gl.uniform4f(uFit, 2 * k / w, 2 * k / h, s.low + (h / 2 - 8) / k, 1 / 400);
+    gl.drawArrays(gl.TRIANGLES, 0, s.count);
+    f.ctx.clearRect(0, 0, w, h);
+    f.ctx.drawImage(gl.canvas, 0, gl.canvas.height - h, w, h, 0, 0, w, h);
+  }
+
+  let last = performance.now();
+  requestAnimationFrame(function frame(now) {
+    const passed = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    for (const f of all) {
+      if (!f.seen || !f.shape) continue;
+      if (f.held === null) {
+        // a flicked figure keeps spinning a moment, then settles back to its slow turn
+        f.speed *= Math.pow(0.04, passed);
+        const turn = f.speed + (still ? 0 : 0.5 * passed);
+        if (Math.abs(turn) > 0.0005) { f.yaw += turn; f.dirty = true; }
+      }
+      if (f.dirty) { draw(f); f.dirty = false; }
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
 // What the buyer will see in chat.
 function preview(item) {
   const box = el("div", "preview");
@@ -111,7 +272,10 @@ function store() {
       const link = S.payLinks[item.id];
       const button = el("a", link ? "mc green" : "mc off", link ? t("Pirkti", "Buy") : t("Netrukus", "Coming soon"));
       if (link) { button.href = link; button.target = "_blank"; button.rel = "noopener"; }
-      card.append(preview(item), el("h3", "", item[lang][0]), el("p", "", item[lang][1]), el("div", "price", item.price + " €"), button);
+      const picture = el("img", "prize");
+      picture.src = "img/item/" + PICTURES[item.id] + ".png";
+      picture.alt = "";
+      card.append(picture, preview(item), el("h3", "", item[lang][0]), el("p", "", item[lang][1]), el("div", "price", item.price + " €"), button);
       grid.append(card);
     });
     section.append(grid);
@@ -128,3 +292,5 @@ function render() {
   store();
 }
 render();
+figures();
+chests();
