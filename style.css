@@ -118,3 +118,23 @@ footer { padding: 24px 20px; text-align: center; color: var(--dim); background: 
 /* a short last row in the store sits in the middle instead of leaving a hole */
 #items .grid { display: flex; flex-wrap: wrap; justify-content: center; }
 #items .slot { flex: 1 1 260px; max-width: 340px; }
+
+/* loot shelves, one colour each, and the card over an item */
+.shelf { --c: #ffb020; box-shadow: inset 0 0 40px color-mix(in srgb, var(--c) 30%, transparent); }
+.shelf h3 { color: var(--c); }
+.shelves { display: flex; flex-wrap: wrap; }
+.shelf { flex: 1 1 320px; }
+.shelves .shelf:first-child { flex-basis: 100%; }
+.shelf img, .icons img { --c: #d8a830; border-color: var(--c); background: radial-gradient(circle, color-mix(in srgb, var(--c) 45%, #1a1008), #1a1008 75%); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 55%, transparent); }
+.shelf img:hover, .icons img:hover, .shelf img:focus, .icons img:focus { box-shadow: 0 0 22px var(--c); outline: none; }
+.tip { position: fixed; z-index: 30; width: min(340px, calc(100vw - 20px)); padding: 0 0 8px; pointer-events: none; background: #150d1c; border: 4px solid var(--c); box-shadow: 0 0 28px color-mix(in srgb, var(--c) 70%, transparent), 0 14px 30px #000; animation: pop .14s ease-out; text-align: left; }
+.tip-head { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 8px; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 60%, #000), color-mix(in srgb, var(--c) 15%, #150d1c)); }
+.tip-head img { width: 56px; height: 56px; filter: drop-shadow(0 0 8px var(--c)); }
+.tip strong { display: block; font-size: 20px; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #000; }
+.tip small { color: var(--c); font-size: 14px; }
+.tip p { margin: 6px 12px; font-size: 16px; line-height: 1.4; }
+.tip-use { color: #ffe66d; }
+.tip-stat { color: #6ff0ff; }
+.tip-warn { color: #ff7a7a; }
+.tip-from { color: #8cf58c; border-top: 2px dashed color-mix(in srgb, var(--c) 60%, transparent); padding-top: 8px; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } }

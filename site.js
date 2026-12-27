@@ -34,6 +34,74 @@ function el(tag, cls, text) {
 const PICTURES = { jungas: "lantern", jureivis: "rum_bottle", korsaras: "pistol", karalius: "bell", levels10: "experience_bottle", levels25: "experience_bottle", levelsmax: "experience_bottle",
   apples8: "enchanted_golden_apple", apples32: "enchanted_golden_apple", apples64: "enchanted_golden_apple", scroll: "class_scroll", chunks: "filled_map", herald: "battlestandard", donate: "gold_coin" };
 
+// The card that opens over an item. Each: colour, name, what kind it is, what it does, where it comes from.
+// Lines are [Lithuanian, English]; the numbers are the ones the game uses.
+const BROKEN = ["Sulūžta po 50 panaudojimų", "Breaks after 50 uses"];
+const piece = { head: ["Šalmas", "Helm"], chest: ["Krūtinšarviai", "Chestplate"], legs: ["Kelnės", "Leggings"], feet: ["Batai", "Boots"] };
+const TIPS = {
+  captain_sword: { c: "#40d8c8", name: ["Nuskendusio kapitono kardas", "Drowned Captain's sword"], kind: ["Kardas", "Sword"], stats: [["Sharpness III", "Sharpness III"], ["Looting II", "Looting II"]], from: ["Žvejyba: lobis iš gelmių", "Fishing: treasure from the deep"] },
+  karalius_sword: { c: "#ffa030", name: ["Karaliaus kardas", "King's sword"], kind: ["Kardas", "Sword"], stats: [["Sharpness IV", "Sharpness IV"]], from: ["Jūrų Karaliaus rango dienos rinkinys", "Daily kit of the Sea King rank"] },
+  kraggcleaver: { c: "#ff4848", name: ["Kraggo kirvis", "Kragg Cleaver"], kind: ["Legendinis kirvis", "Legendary axe"], use: ["Sūkis, kertantis viską aplink: 20 žalos, 5 blokų spinduliu", "A spin that hits everything around you: 20 damage, 5 blocks"], stats: [["Kraunasi 4 sek.", "4 s cooldown"], BROKEN], from: ["Karo vadas Kraggas, 8%", "Warlord Kragg, 8%"] },
+  thunderfallhammer: { c: "#55e0ff", name: ["Griaustinio kūjis", "Thunderfall Hammer"], kind: ["Legendinis kūjis", "Legendary hammer"], use: ["Šuolis apie 20 blokų ten, kur žiūri. Jokios kritimo žalos, nusileidus smūgio banga", "Leap about 20 blocks where you look. No fall damage, a shockwave on landing"], stats: [["Kraunasi 3 sek.", "3 s cooldown"], BROKEN], from: ["Ledo Milžinas, 12%", "Frost Colossus, 12%"] },
+  tempestbow: { c: "#70a8ff", name: ["Audros lankas", "Tempest Bow"], kind: ["Legendinis lankas", "Legendary bow"], use: ["Strėlė kerta 4 papildomos žalos, tada žaibas peršoka į artimiausią priešą dar 4", "Arrows hit 4 extra, then lightning jumps to the nearest foe for 4 more"], stats: [["Power V", "Power V"], ["Unbreaking III", "Unbreaking III"]], from: ["Kaeltaras arba Žvėrių šeimininkas", "Kaelthar, or the Beast Master"] },
+  queenshook: { c: "#c478ff", name: ["Karalienės kablys", "Queen's Hook"], kind: ["Legendinis kablys", "Legendary hook"], use: ["Persimesk į bloką, į kurį taikai, arba atitrauk priešą prie savęs (iki 35 blokų)", "Swing to the block you aim at, or drag an enemy to you (up to 35 blocks)"], stats: [["Kraunasi 1 sek.", "1 s cooldown"], BROKEN], from: ["Pelkių Karalienė, 12%", "Mire Queen, 12%"] },
+  scepterofra: { c: "#ffd030", name: ["Ra skeptras", "Scepter of Ra"], kind: ["Legendinis skeptras", "Legendary sceptre"], use: ["Saulės spindulys iki 35 blokų: 12 žalos, tada tris kartus po 4", "A sun beam up to 35 blocks: 12 damage, then 4 three times more"], stats: [["Kraunasi 3 sek.", "3 s cooldown"], BROKEN], from: ["Faraonas Khetas, 12%", "Pharaoh Khet, 12%"] },
+  heartwoodstaff: { c: "#6ee05a", name: ["Šerdies lazda", "Heartwood Staff"], kind: ["Legendinė lazda", "Legendary staff"], use: ["Pagydo tave ir šalia esančius įgulos narius ketvirtadaliu gyvybių", "Heals you and nearby crew for a quarter of their health"], stats: [["Kraunasi 30 sek.", "30 s cooldown"], BROKEN], from: ["Senasis Entas, 12%", "Elder Ent, 12%"] },
+  tnt_cannon: { c: "#ff6040", name: ["TNT patranka", "TNT Cannon"], kind: ["Reidų ginklas", "Raid weapon"], use: ["Dešinys: iššauna TNT. Pramuša sienas", "Right click fires TNT. Breaks through walls"], stats: [["Ribotas šūvių skaičius", "Limited shots"]], from: ["Įgulų reidams", "For crew raids"] },
+  bow: { c: "#7cd66b", name: ["Lankininkas", "Archer"], kind: ["Klasė", "Class"], use: ["Taiklūs šūviai iš toli, su savo įgūdžiais ir pasyvais", "Sharp shooting from range, with its own skills and passives"] },
+  enchanted_book: { c: "#c478ff", name: ["Magas", "Mage"], kind: ["Klasė", "Class"], use: ["Burtai: sprogimai, šalčio banga ir gydymas", "Spells: blasts, a frost wave and healing"] },
+  cutlass: { c: "#ff981f", name: ["Piratas", "Pirate"], kind: ["Klasė", "Class"], use: ["Artima kova: kardo kirčiai ir veržlūs puolimai", "Close combat: cutlass flurries and charges"] },
+};
+const SETS = {
+  glacierwarden: { c: "#55e0ff", set: ["Ledo sargo", "Glacier Warden"], use: ["Atsparumas. 15% šansas užšaldyti puolėją. Du kartus sneak: ledo blokas", "Resistance. 15% chance to freeze an attacker. Double sneak: Ice Block"], from: ["Ledo Milžinas", "Frost Colossus"] },
+  pharaohregalia: { c: "#ffd030", set: ["Faraono", "Pharaoh Regalia"], use: ["Atsparumas ugniai ir greitis. 10% prakeiksmas. Du kartus sneak: smėlio žingsnis", "Fire resistance and speed. 10% curse. Double sneak: Sand Step"], from: ["Faraonas Khetas", "Pharaoh Khet"] },
+  entwood: { c: "#6ee05a", set: ["Miško", "Entwood"], use: ["Regeneracija ir aukšti šuoliai, dieną gyja. Du kartus sneak: šaknys suriša priešus", "Regeneration and high jumps, heals by day. Double sneak: roots hold your foes"], from: ["Senasis Entas", "Elder Ent"] },
+  tidecaller: { c: "#c478ff", set: ["Potvynio", "Tidecaller"], use: ["Kvėpavimas po vandeniu, naktinis matymas, 10% žalos grįžta gyvybėmis. Du kartus sneak: banga", "Water breathing, night vision, 10% of your damage heals you. Double sneak: Tidal Wave"], from: ["Pelkių Karalienė", "Mire Queen"] },
+};
+for (const [key, set] of Object.entries(SETS))
+  for (const [part, name] of Object.entries(piece))
+    TIPS[key + "_" + part] = { c: set.c, name: [set.set[0] + " " + name[0].toLowerCase(), set.set[1] + " " + name[1]], kind: ["Šarvų komplektas", "Armour set"],
+      use: set.use, stats: [["Protection III", "Protection III"], ["Galioja dėvint visas 4 dalis", "Bonus needs all 4 pieces"]], from: set.from };
+for (const [tool, lt, en] of [["pickaxe", "Kirtiklis", "Pickaxe"], ["axe", "Kirvis", "Axe"], ["shovel", "Kastuvas", "Shovel"], ["hoe", "Kauptukas", "Hoe"], ["sword", "Kardas", "Sword"]])
+  TIPS["diamond_" + tool] = { c: "#40d8ff", name: [lt, en], kind: ["Kalvės įrankis", "Forge tool"], use: ["Atlik užduotį ir patobulink kalvėje", "Finish its task, then upgrade it at the forge"] };
+TIPS.fishing_rod = { c: "#40d8ff", name: ["Meškerė", "Fishing rod"], kind: ["Kalvės įrankis", "Forge tool"], use: ["Gaudyk žuvis ir lobius, tobulink kalvėje", "Catch fish and treasure, upgrade it at the forge"] };
+
+function tips() {
+  const card = el("div", "tip");
+  card.hidden = true;
+  document.body.append(card);
+  const pictures = [...document.querySelectorAll(".shelf img, .icons img")];
+  const place = img => {
+    const r = img.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+    card.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.left + r.width / 2 - w / 2)) + "px";
+    card.style.top = (r.top - h - 14 > 80 ? r.top - h - 14 : r.bottom + 14) + "px";
+  };
+  pictures.forEach(img => {
+    const key = img.getAttribute("src").split("/").pop().replace(".png", ""), tip = TIPS[key];
+    if (!tip) return;
+    img.tabIndex = 0;
+    img.style.setProperty("--c", tip.c);
+    const open = () => {
+      const say = pair => pair[lang === "lt" ? 0 : 1];
+      const head = el("div", "tip-head"), big = el("img", "");
+      big.src = img.src; big.alt = "";
+      const words = el("div", "");
+      words.append(el("strong", "", say(tip.name)), el("small", "", say(tip.kind)));
+      head.append(big, words);
+      card.replaceChildren(head);
+      if (tip.use) card.append(el("p", "tip-use", "✦ " + say(tip.use)));
+      (tip.stats || []).forEach(line => card.append(el("p", line === BROKEN ? "tip-warn" : "tip-stat", say(line))));
+      if (tip.from) card.append(el("p", "tip-from", "☠ " + say(tip.from)));
+      card.style.setProperty("--c", tip.c);
+      card.hidden = false;
+      place(img);
+    };
+    img.onmouseenter = img.onfocus = img.onclick = open;
+    img.onmouseleave = img.onblur = () => { card.hidden = true; };
+  });
+  addEventListener("scroll", () => { card.hidden = true; }, { passive: true });
+}
+
 // Treasure chests: just for fun. Each opens, throws out its loot and shuts again on the next click.
 const LOOT = { wood: [["cutlass", "Kardas", "Cutlass"], ["compass", "Kompasas", "Compass"], ["rum_bottle", "Romo butelis", "Bottle of rum"], ["gold_coin", "Auksinis pinigas", "Gold coin"], ["lantern", "Žibintas", "Lantern"]],
   gold: [["enchanted_golden_apple", "Užburtas obuolys", "Enchanted apple"], ["captain_sword", "Kapitono kardas", "Captain's sword"], ["treasure_map", "Lobio žemėlapis", "Treasure map"], ["bell", "Kapitono varpas", "Captain's bell"], ["pistol", "Pistoletas", "Pistol"]],
@@ -294,3 +362,4 @@ function render() {
 render();
 figures();
 chests();
+tips();
