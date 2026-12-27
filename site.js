@@ -66,6 +66,8 @@ for (const [tool, lt, en] of [["pickaxe", "Kirtiklis", "Pickaxe"], ["axe", "Kirv
   TIPS["diamond_" + tool] = { c: "#40d8ff", name: [lt, en], kind: ["Kalvės įrankis", "Forge tool"], use: ["Atlik užduotį ir patobulink kalvėje", "Finish its task, then upgrade it at the forge"] };
 TIPS.fishing_rod = { c: "#40d8ff", name: ["Meškerė", "Fishing rod"], kind: ["Kalvės įrankis", "Forge tool"], use: ["Gaudyk žuvis ir lobius, tobulink kalvėje", "Catch fish and treasure, upgrade it at the forge"] };
 
+TIPS.forge_bow = { c: "#40d8ff", name: ["Lankas", "Bow"], kind: ["Kalvės įrankis", "Forge tool"], use: ["Atlik užduotį ir patobulink kalvėje", "Finish its task, then upgrade it at the forge"] };
+
 function tips() {
   const card = el("div", "tip");
   card.hidden = true;
@@ -77,7 +79,10 @@ function tips() {
     card.style.top = (r.top - h - 14 > 80 ? r.top - h - 14 : r.bottom + 14) + "px";
   };
   pictures.forEach(img => {
-    const key = img.getAttribute("src").split("/").pop().replace(".png", ""), tip = TIPS[key];
+    let key = img.getAttribute("src").split("/").pop().replace(".png", "");
+    // the same bow stands for the Archer class and, among the forge's tools, for the bow itself
+    if (key === "bow" && img.parentElement.querySelector('[src$="diamond_pickaxe.png"]')) key = "forge_bow";
+    const tip = TIPS[key];
     if (!tip) return;
     img.tabIndex = 0;
     img.style.setProperty("--c", tip.c);
