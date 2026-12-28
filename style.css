@@ -188,3 +188,8 @@ footer { color: #fff; }
 #join .steps li.done, #join .steps li.done:hover { box-shadow: inset 0 0 60px rgba(90,230,90,.55); }
 #join .steps li.done::before { content: "✔"; background: #5ee05a; }
 .arrived { margin: 18px 0 0; text-align: center; font-size: 26px; font-weight: 700; color: #ffe66d; text-shadow: 0 3px 0 #000; animation: pop .3s ease-out; }
+
+.isles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 22px; }
+.isles span { border: 2px solid var(--c); border-radius: 4px; padding: 6px 12px; color: var(--c); background: rgba(12,8,4,.7); }
+
+.spin[data-model^="house_"] { transform: scale(1.22); transform-origin: 50% 60%; }
