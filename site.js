@@ -7,12 +7,9 @@ const t = (lt, en) => lang === "lt" ? lt : en;
 // Same ids as the plugin's cosmetics.yml.
 const ITEMS = [
   { id: "jungas", group: "rank", color: "#7cd66b", price: 2, lt: ["Jungas", "Žyma pokalbiuose, kasdienis /kit jungas (su žibintu), /hat, /sell all, 1.1x XP, 3 namai, 10 skelbimų aukcione."], en: ["Jungas (Cabin boy)", "Chat tag, daily /kit jungas (with a lantern), /hat, /sell all, 1.1x XP, 3 homes, 10 auction listings."] },
-  { id: "jureivis", group: "rank", color: "#3f8fe0", price: 5, lt: ["Jūreivis", "Viskas iš Jungo, plius /fly savo žemėje, kasdienis /kit jureivis (su romu), /workbench, atvykimo žinutė, 1.2x XP, 4 namai, 14 skelbimų."], en: ["Jūreivis (Sailor)", "Everything in Jungas, plus /fly on your land, daily /kit jureivis (with rum), /workbench, join message, 1.2x XP, 4 homes, 14 listings."] },
+  { id: "jureivis", group: "rank", color: "#3f8fe0", price: 5, lt: ["Jūreivis", "Viskas iš Jungo, plius /fly savo įgulos saloje, kasdienis /kit jureivis (su romu), /workbench, atvykimo žinutė, 1.2x XP, 4 namai, 14 skelbimų."], en: ["Jūreivis (Sailor)", "Everything in Jungas, plus /fly on your crew island, daily /kit jureivis (with rum), /workbench, join message, 1.2x XP, 4 homes, 14 listings."] },
   { id: "korsaras", group: "rank", color: "#c45cff", price: 9, lt: ["Korsaras", "Viskas iš Jūreivio, plius kasdienis /kit korsaras (su pistoletu), /enderchest, /anvil, /nick, du pėdsakai, 1.3x XP, 5 namai, 18 skelbimų."], en: ["Korsaras (Corsair)", "Everything in Jūreivis, plus daily /kit korsaras (with a pistol), /enderchest, /anvil, /nick, two trails, 1.3x XP, 5 homes, 18 listings."] },
   { id: "karalius", group: "rank", color: "#ff981f", price: 13, lt: ["Jūrų Karalius", "Viskas iš Korsaro, plius /fly uoste, kasdienis /kit karalius (su kapitono varpu), spalvotas vardas, savo pasisveikinimas, visi pėdsakai, 1.5x XP, 8 namai, 25 skelbimai."], en: ["Jūrų Karalius (Sea King)", "Everything in Korsaras, plus /fly at spawn, daily /kit karalius (with the captain's bell), a coloured name, your own join message, all trails, 1.5x XP, 8 homes, 25 listings."] },
-  { id: "levels10", group: "boost", color: "#7cd66b", price: 3, lt: ["10 klasės lygių", "Tavo klasė iškart pakyla 10 lygių (iki 100)."], en: ["10 class levels", "Your class jumps 10 levels at once (up to 100)."] },
-  { id: "levels25", group: "boost", color: "#7cd66b", price: 6, lt: ["25 klasės lygiai", "Tavo klasė iškart pakyla 25 lygiais (iki 100)."], en: ["25 class levels", "Your class jumps 25 levels at once (up to 100)."] },
-  { id: "levelsmax", group: "boost", color: "#ff981f", price: 20, lt: ["Maksimalus klasės lygis", "Tavo klasė iškart pasiekia 100 lygį."], en: ["Max class level", "Your class goes straight to level 100."] },
   { id: "apples8", group: "boost", color: "#e8b830", price: 1, lt: ["8 užburti auksiniai obuoliai", "Gauni juos tiesiai į inventorių."], en: ["8 enchanted golden apples", "They go straight into your inventory."] },
   { id: "apples32", group: "boost", color: "#e8b830", price: 3, lt: ["32 užburti auksiniai obuoliai", "Gauni juos tiesiai į inventorių."], en: ["32 enchanted golden apples", "They go straight into your inventory."] },
   { id: "apples64", group: "boost", color: "#e8b830", price: 5, lt: ["64 užburti auksiniai obuoliai", "Gauni juos tiesiai į inventorių."], en: ["64 enchanted golden apples", "They go straight into your inventory."] },
@@ -30,7 +27,7 @@ function el(tag, cls, text) {
 }
 
 // Each thing sold wears the picture it has in the game.
-const PICTURES = { jungas: "lantern", jureivis: "rum_bottle", korsaras: "pistol", karalius: "bell", levels10: "experience_bottle", levels25: "experience_bottle", levelsmax: "experience_bottle",
+const PICTURES = { jungas: "lantern", jureivis: "rum_bottle", korsaras: "pistol", karalius: "bell",
   apples8: "enchanted_golden_apple", apples32: "enchanted_golden_apple", apples64: "enchanted_golden_apple", scroll: "class_scroll", herald: "battlestandard", donate: "gold_coin" };
 
 // The card that opens over an item. Each: colour, name, what kind it is, what it does, where it comes from.
