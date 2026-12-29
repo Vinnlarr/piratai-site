@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balsuok už Piratai MC | Vote for Piratai MC</title>
+<meta name="description" content="Balsuok už Piratai MC trijuose serverių sąrašuose ir gauk monetų bei auksinį obuolį už kiekvieną balsą.">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="vote">
+<header class="top"><div class="wrap"><a class="mark" href="index.html"><img src="img/icon.png" alt="">Piratai MC</a><nav id="nav"></nav></div></header>
+<main class="wrap">
+  <section class="panel">
+    <h1 class="plank" data-lt="Pilna salvė!" data-en="Full broadside!"></h1>
+    <p class="lead" data-lt="Trys patrankos, trys balsai. Iššauk visas ir tavo laivas pasieks lobį. Už kiekvieną balsą žaidime gausi $200 ir auksinį obuolį." data-en="Three cannons, three votes. Fire them all and your ship reaches the treasure. Each vote pays $200 and a golden apple in game."></p>
+    <div class="name-card">
+      <label for="nick" data-lt="1. Įrašyk savo žaidimo vardą" data-en="1. Type your in-game name"></label>
+      <input id="nick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Kapitonas123">
+      <p data-lt="Paspaudus patranką vardas nukopijuojamas. Balsavimo puslapyje jį tik įklijuok." data-en="Firing a cannon copies your name. Just paste it on the voting page."></p>
+    </div>
+    <div class="voyage" aria-hidden="true"><img id="vote-ship" src="img/ship.png" alt=""><img class="goal" src="img/item/treasure_map.png" alt=""></div>
+    <p class="found" id="vote-say" aria-live="polite"></p>
+    <div class="grid cannons" id="cannons"></div>
+    <div class="hoard" id="hoard"><span class="lid"></span></div>
+    <p class="small" data-lt="Balsuoti vėl galima po paros. Atlygis ateina pats; jei tavęs nėra žaidime, gausi prisijungęs." data-en="You can vote again after a day. The reward arrives by itself; if you are offline you get it when you next join."></p>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script src="config.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

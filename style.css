@@ -193,3 +193,24 @@ footer { color: #fff; }
 .isles span { border: 2px solid var(--c); border-radius: 4px; padding: 6px 12px; color: var(--c); background: rgba(12,8,4,.7); }
 
 .spin[data-model^="house_"] { transform: scale(1.22); transform-origin: 50% 60%; }
+
+/* the vote page */
+.lead, .small { text-align: center; color: var(--dim); max-width: 760px; margin: 0 auto 22px; }
+.small { margin-top: 18px; font-size: 15px; }
+.name-card { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 520px; margin: 0 auto 26px; padding: 20px; color: var(--ink); background: linear-gradient(#f4e8c4, #dcc286); border: 8px solid; border-image: url(img/rope.png) 8 round; }
+.name-card label { font-weight: 700; font-size: 20px; }
+.name-card input { width: 100%; padding: 10px; text-align: center; font: 700 22px "Nums", "Pixelify Sans", sans-serif; color: var(--ink); background: rgba(255,255,255,.45); border: 3px dashed #8a6a1e; }
+.name-card p { margin: 0; font-size: 15px; text-align: center; color: #6b5830; }
+.voyage { position: relative; height: 130px; margin: 0 auto; max-width: 900px; background: url(img/waves.png) bottom / 64px repeat-x; image-rendering: pixelated; }
+.voyage img { position: absolute; bottom: 18px; image-rendering: pixelated; }
+.voyage #vote-ship { width: 110px; transition: left 1.4s cubic-bezier(.4,.1,.3,1); }
+.voyage .goal { right: 0; width: 56px; }
+.cannons { margin-top: 18px; text-align: center; }
+.cannon p { flex: 0; }
+.cannon.spent { opacity: .75; }
+.cannon.boom { animation: boom .45s steps(3) 2; }
+@keyframes boom { 50% { transform: translate(-8px, 2px) rotate(-1.5deg); filter: brightness(1.8); } }
+.hoard { display: flex; justify-content: center; }
+.hoard .lid { width: 260px; aspect-ratio: 1; background-repeat: no-repeat; background-size: 800% 100%; filter: grayscale(.8) brightness(.6); transition: background-position .4s steps(7), filter .6s; }
+.hoard .lid.open { filter: drop-shadow(0 0 24px #ffd060); }
+@media (prefers-reduced-motion: reduce) { .cannon.boom { animation: none; } }

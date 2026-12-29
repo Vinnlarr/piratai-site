@@ -327,6 +327,11 @@ function chrome() {
     a.href = "store.html";
     nav.append(a);
   }
+  if (S.voteEnabled) {
+    const a = el("a", "mc green", t("Balsuok", "Vote"));
+    a.href = "vote.html";
+    nav.insertBefore(a, nav.querySelector('a[href="store.html"]'));
+  }
   const b = el("button", "mc", lang === "lt" ? "EN" : "LT");
   b.type = "button";
   b.onclick = () => { lang = lang === "lt" ? "en" : "lt"; localStorage.setItem("lang", lang); render(); };
@@ -383,6 +388,58 @@ function store() {
   }));
 }
 
+// The vote page: each list is a cannon; firing it opens the vote and sails the ship a third of the way.
+// Only this browser remembers it; the game itself pays out when the list reports the vote.
+const DAY = 24 * 3600 * 1000;
+
+function fired() {
+  const all = JSON.parse(localStorage.getItem("votes") || "{}");
+  return Object.fromEntries(Object.entries(all).filter(([, at]) => Date.now() - at < DAY));
+}
+
+function vote() {
+  const box = document.getElementById("cannons");
+  if (!box) return;
+  if (!S.voteEnabled) { box.replaceChildren(el("p", "", t("Balsavimas išjungtas.", "Voting is closed."))); return; }
+  const nick = document.getElementById("nick");
+  nick.value = localStorage.getItem("nick") || "";
+  nick.oninput = () => localStorage.setItem("nick", nick.value.trim());
+  const done = fired(), links = S.voteLinks, count = links.filter(l => done[l]).length;
+  box.replaceChildren(...links.map((link, n) => {
+    const card = el("article", "slot cannon" + (done[link] ? " spent" : ""));
+    const picture = el("img", "prize");
+    picture.src = "img/item/" + (done[link] ? "gold_coin" : "tnt_cannon") + ".png";
+    picture.alt = "";
+    const go = el("a", done[link] ? "mc" : "mc green", done[link] ? t("Iššauta! Dar kartą?", "Fired! Again?") : t("UGNIS!", "FIRE!"));
+    go.href = link;
+    go.target = "_blank";
+    go.rel = "noopener";
+    go.onclick = () => {
+      const name = nick.value.trim();
+      if (name) navigator.clipboard.writeText(name);
+      const all = fired();
+      all[link] = Date.now();
+      localStorage.setItem("votes", JSON.stringify(all));
+      card.classList.add("boom");
+      burst(go, ["gold_coin", "gold_coin", "gold_coin"]);
+      setTimeout(vote, 900);
+    };
+    card.append(picture, el("h3", "", [t("Pirmoji patranka", "First cannon"), t("Antroji patranka", "Second cannon"), t("Trečioji patranka", "Third cannon")][n] || "Patranka"),
+      el("p", "", new URL(link).hostname.replace("www.", "")), go);
+    return card;
+  }));
+  document.getElementById("vote-ship").style.left = "calc(" + count / links.length * 100 + "% - " + count / links.length * 110 + "px)";
+  document.getElementById("vote-say").textContent = [
+    t("Laivas uoste. Kapitone, užtaisyk patrankas!", "The ship is in port. Load the cannons, captain!"),
+    t("Pirmas šūvis! Inkaras pakeltas.", "First shot! Anchor up."),
+    t("Jau matosi sala... liko viena patranka!", "Land in sight... one cannon left!"),
+    t("LOBIS TAVO! Ačiū, kad balsavai.", "THE TREASURE IS YOURS! Thanks for voting.")][Math.min(3, count)];
+  const lid = document.querySelector("#hoard .lid"), open = count >= links.length;
+  lid.style.backgroundImage = "url(img/3d/chest-gold.webp)";
+  lid.style.backgroundPosition = open ? "100% 0" : "0 0";
+  lid.classList.toggle("open", open);
+}
+
 function render() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-lt]").forEach(e => e.textContent = e.dataset[lang]);
@@ -390,6 +447,7 @@ function render() {
   chrome();
   status();
   store();
+  vote();
 }
 render();
 figures();

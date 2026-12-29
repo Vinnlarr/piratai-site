@@ -1,5 +1,7 @@
 // Everything you change without touching the pages.
 window.SITE = {
+  voteEnabled: true,           // false hides the vote page
+  voteLinks: ["https://minelist.lt/server-piratai-mc.377/vote", "https://mctopai.lt/server/piratai-mc", "https://minecraft-mp.com/server/368931/vote/"],
   storeEnabled: true,          // false hides the store everywhere
   address: "play.pirataimc.lt",// server address once you have a host; shows the copy button and player count
   discord: "https://discord.gg/7kSqhs3ptt", // your invite link
