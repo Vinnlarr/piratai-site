@@ -1,5 +1,6 @@
 // Everything you change without touching the pages.
 window.SITE = {
+  music: "music/jolly_roger.ogg", // "" switches the site music off
   voteEnabled: true,           // false hides the vote page
   voteLinks: ["https://minelist.lt/server-piratai-mc.377/vote", "https://mctopai.lt/server/piratai-mc", "https://minecraft-mp.com/server/368931/vote/"],
   storeEnabled: true,          // false hides the store everywhere

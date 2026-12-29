@@ -336,6 +336,14 @@ function chrome() {
   b.type = "button";
   b.onclick = () => { lang = lang === "lt" ? "en" : "lt"; localStorage.setItem("lang", lang); render(); };
   nav.append(b);
+  if (S.music) {
+    const m = el("button", "mc music", "\u266B");
+    m.type = "button";
+    m.title = t("Muzika", "Music");
+    m.classList.toggle("off", !musicOn());
+    m.onclick = () => { localStorage.setItem("music", musicOn() ? "off" : "on"); m.classList.toggle("off", !musicOn()); if (musicOn()) play(); else tune.pause(); };
+    nav.append(m);
+  }
   document.getElementById("foot").textContent = t("Piratai MC nėra susijęs su Mojang ar Microsoft.", "Piratai MC is not affiliated with Mojang or Microsoft.")
     + (S.contactEmail ? " " + t("Susisiekti: ", "Contact: ") + S.contactEmail : "");
 }
@@ -438,6 +446,28 @@ function vote() {
   lid.style.backgroundImage = "url(img/3d/chest-gold.webp)";
   lid.style.backgroundPosition = open ? "100% 0" : "0 0";
   lid.classList.toggle("open", open);
+}
+
+// The port's tune. Browsers allow no sound until the visitor does something, so it starts on the first click, key or
+// scroll. Some browsers do not count a scroll: then the next click or tap starts it. The place in the song is kept
+// from page to page.
+const tune = new Audio();
+const musicOn = () => localStorage.getItem("music") !== "off";
+const WAKE = ["pointerdown", "keydown", "touchend", "wheel", "scroll"];
+
+function play() {
+  if (!S.music || !musicOn() || !tune.paused) return;
+  tune.play().then(() => WAKE.forEach(w => removeEventListener(w, play))).catch(() => { });
+}
+
+if (S.music) {
+  tune.src = S.music;
+  tune.loop = true;
+  tune.volume = 0.35;
+  tune.currentTime = Number(sessionStorage.getItem("at") || 0);
+  addEventListener("pagehide", () => sessionStorage.setItem("at", tune.currentTime));
+  WAKE.forEach(w => addEventListener(w, play, { passive: true }));
+  play();
 }
 
 function render() {

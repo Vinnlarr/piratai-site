@@ -214,3 +214,5 @@ footer { color: #fff; }
 .hoard .lid { width: 260px; aspect-ratio: 1; background-repeat: no-repeat; background-size: 800% 100%; filter: grayscale(.8) brightness(.6); transition: background-position .4s steps(7), filter .6s; }
 .hoard .lid.open { filter: drop-shadow(0 0 24px #ffd060); }
 @media (prefers-reduced-motion: reduce) { .cannon.boom { animation: none; } }
+
+.mc.music.off { text-decoration: line-through; }
